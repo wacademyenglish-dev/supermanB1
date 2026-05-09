@@ -1,0 +1,979 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>WOLFLIX Masterclass: Superman</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Lora:ital,wght@0,400;0,700;1,400&family=Inter:wght@400;700;900&display=swap" rel="stylesheet">
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        dp: {
+                            paper: '#f5f5dc',     /* Beige/Newspaper */
+                            ink: '#1c1917',       /* Dark Gray/Black */
+                            accent: '#991b1b',    /* Classic Red */
+                            border: '#78716c'
+                        },
+                        sky: {
+                            blue: '#0284c7',      /* Superman Blue */
+                            light: '#38bdf8',
+                            red: '#dc2626',       /* Cape Red */
+                            yellow: '#facc15',    /* Shield Yellow */
+                            dark: '#0f172a'
+                        }
+                    },
+                    fontFamily: {
+                        news: ['Lora', 'serif'],
+                        hero: ['Anton', 'sans-serif'],
+                        base: ['Inter', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* ==================================================================
+           DYNAMIC THEME ENGINE: DAILY PLANET vs HERO IN THE SKY
+           ================================================================== */
+        
+        :root {
+            /* Theme 1: Daily Planet (Vintage, Serious, Journalistic) */
+            --bg-color: #f5f5dc;
+            --panel-bg: rgba(250, 250, 235, 0.9); 
+            --text-main: #1c1917;
+            --text-muted: #57534e;
+            --accent: #991b1b; 
+            --accent-glow: rgba(153, 27, 27, 0.3);
+            --border-color: #78716c;
+            --card-shadow: 4px 4px 0px rgba(0, 0, 0, 0.8);
+            --btn-text: #ffffff;
+            --font-display: 'Lora', serif;
+            --bg-pattern: 
+                linear-gradient(rgba(28, 25, 23, 0.05) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(28, 25, 23, 0.05) 1px, transparent 1px);
+        }
+
+        body.theme-sky {
+            /* Theme 2: Sky Blue (Vibrant, Hopeful, Heroic) */
+            --bg-color: #0284c7;
+            --panel-bg: rgba(255, 255, 255, 0.95); 
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --accent: #dc2626; /* Superman Red */
+            --accent-glow: rgba(220, 38, 38, 0.6);
+            --border-color: #facc15; /* Superman Yellow */
+            --card-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+            --btn-text: #ffffff;
+            --font-display: 'Anton', sans-serif;
+            --bg-pattern: radial-gradient(circle at top right, rgba(255, 255, 255, 0.2) 0%, transparent 60%);
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: var(--bg-pattern);
+            background-size: 20px 20px;
+            color: var(--text-main);
+            font-family: 'Inter', sans-serif;
+            transition: background-color 1s ease, color 1s ease;
+            overflow: hidden;
+            margin: 0;
+            min-height: 100vh;
+        }
+
+        body.theme-sky { background-size: cover; }
+
+        /* Typography */
+        h1, h2, h3, .font-display { font-family: var(--font-display); }
+        body.theme-sky h1, body.theme-sky h2, body.theme-sky h3 { letter-spacing: 2px; text-transform: uppercase; }
+
+        /* Component Styles bound to CSS Variables */
+        .sm-panel {
+            background: var(--panel-bg); backdrop-filter: blur(8px);
+            border: 2px solid var(--border-color); box-shadow: var(--card-shadow);
+            border-radius: 0.5rem; transition: all 0.5s ease; position: relative; z-index: 10;
+        }
+
+        .sm-btn {
+            background-color: var(--accent); color: var(--btn-text);
+            font-family: var(--font-display); font-size: 1.2rem; font-weight: bold;
+            letter-spacing: 0.05em;
+            box-shadow: 4px 4px 0px rgba(0,0,0,0.8); transition: all 0.2s ease;
+            border-radius: 0.25rem; border: 2px solid #1c1917;
+        }
+        body.theme-sky .sm-btn {
+            box-shadow: 0 8px 20px var(--accent-glow); border-color: transparent; border-radius: 2rem;
+            text-transform: uppercase; letter-spacing: 2px;
+        }
+        .sm-btn:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0px rgba(0,0,0,0.8); }
+        body.theme-sky .sm-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 25px var(--accent-glow); filter: brightness(1.1); }
+        .sm-btn:active { transform: translate(2px, 2px); box-shadow: none; }
+
+        .sm-btn-outline { background-color: transparent; color: var(--text-main); border: 2px solid var(--border-color); transition: all 0.3s; font-weight: bold; }
+        .sm-btn-outline:hover { border-color: var(--accent); background-color: var(--accent); color: #fff;}
+
+        .text-accent { color: var(--accent); transition: color 0.5s ease; }
+        .border-accent { border-color: var(--accent); transition: border-color 0.5s ease; }
+
+        /* --- Scroll & Slide Layout --- */
+        .slide {
+            display: none; opacity: 0; width: 100%; min-height: 100%; flex-direction: column; padding: 1.5rem; position: relative; z-index: 10;
+        }
+        .slide.active { display: flex; animation: cinematicFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .slide.active::before, .slide.active::after { content: ''; margin: auto; }
+        
+        .page-content {
+            margin: 0 auto; width: 100%; max-width: 1000px;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; flex-shrink: 0; padding: 2rem 0;
+        }
+
+        @keyframes cinematicFade {
+            from { opacity: 0; transform: scale(0.98); filter: blur(3px); }
+            to { opacity: 1; transform: scale(1); filter: blur(0); }
+        }
+
+        /* --- THE TAKEOFF TRANSITION (CLOUDS) --- */
+        #cloud-overlay {
+            position: fixed; top: 100%; left: 0; width: 100vw; height: 100vh;
+            background: #fff; z-index: 9999; display: none; pointer-events: none;
+            background-image: radial-gradient(circle at center, #ffffff 0%, #e0f2fe 100%);
+        }
+        .takeoff-anim { display: block !important; animation: cloudRush 2s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+        @keyframes cloudRush {
+            0% { top: 100%; opacity: 1; }
+            40% { top: 0; opacity: 1; }
+            60% { top: 0; opacity: 1; filter: brightness(1.5); }
+            100% { top: -100%; opacity: 0; display: none; }
+        }
+
+        /* --- Interactive Elements --- */
+        .interactive-card { cursor: pointer; transition: all 0.3s ease; }
+        .interactive-card:hover { border-color: var(--accent); transform: translateY(-4px); box-shadow: var(--card-shadow); }
+        .reveal-content { max-height: 0; opacity: 0; overflow: hidden; transition: all 0.4s ease; }
+        .interactive-card.open .reveal-content { max-height: 500px; opacity: 1; margin-top: 1rem; padding-top: 1rem; border-top: 2px dashed var(--border-color); }
+
+        .follow-up-box {
+            background: rgba(0,0,0,0.05); border-left: 4px solid var(--accent);
+            padding: 0.75rem 1rem; border-radius: 0 0.5rem 0.5rem 0; margin-top: 1rem; text-align: left;
+        }
+
+        .speaking-starter {
+            background: #fff; border: 2px solid var(--border-color);
+            border-left: 8px solid var(--accent); box-shadow: var(--card-shadow);
+            padding: 1.25rem 1.5rem; margin-top: 1.5rem; text-align: left;
+        }
+
+        /* Newspaper Headline Minigame */
+        .headline-box {
+            font-family: 'Lora', serif; font-size: 2rem; font-weight: 900; line-height: 1.2;
+            text-transform: uppercase; border-bottom: 2px solid #1c1917; padding-bottom: 1rem; margin-bottom: 1.5rem;
+        }
+        .blank-slot {
+            display: inline-block; min-width: 100px; border-bottom: 4px solid #1c1917; margin: 0 5px; cursor: pointer; color: transparent; transition: all 0.2s;
+        }
+        .blank-slot.filled { color: #991b1b; border-color: transparent; text-shadow: 2px 2px 0px rgba(0,0,0,0.1); }
+        
+        /* Praise System */
+        @keyframes toastUp {
+            0% { transform: translate(-50%, 20px) scale(0.8); opacity: 0; }
+            10% { transform: translate(-50%, 0) scale(1.1); opacity: 1; filter: drop-shadow(0 10px 20px var(--accent-glow)); }
+            15% { transform: translate(-50%, 0) scale(1); opacity: 1; filter: drop-shadow(0 5px 10px var(--accent-glow)); }
+            90% { transform: translate(-50%, 0) scale(1); opacity: 1; }
+            100% { transform: translate(-50%, -20px) scale(0.8); opacity: 0; }
+        }
+        .toast-anim { animation: toastUp 2.5s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 4px; }
+    </style>
+</head>
+<body class="flex flex-col h-screen w-screen overflow-hidden selection:bg-[var(--accent)] selection:text-white">
+
+    <!-- CLOUD TAKEOFF TRANSITION -->
+    <div id="cloud-overlay"></div>
+
+    <!-- GIANT PRAISE POPUP -->
+    <div id="praise-popup" class="fixed top-[15%] left-1/2 hidden text-accent font-black text-4xl md:text-5xl text-center z-[10000] uppercase tracking-widest w-full pointer-events-none transform -translate-x-1/2 -translate-y-1/2 font-display">
+        <span id="praise-text" class="bg-[var(--panel-bg)] px-8 py-4 border-4 border-accent rounded-xl inline-block shadow-2xl backdrop-blur-md"></span>
+    </div>
+
+    <!-- TOP BAR -->
+    <header class="fixed top-0 left-0 w-full h-16 sm-panel rounded-none border-t-0 border-l-0 border-r-0 border-b-2 z-40 flex items-center justify-between px-4 md:px-6 transition-colors duration-1000">
+        <div class="flex items-center gap-2 md:gap-4">
+            <span class="text-2xl drop-shadow-md opacity-90" id="header-icon">📰</span>
+            <h1 class="font-display font-black tracking-widest text-lg text-[var(--text-main)] uppercase hidden md:block" id="header-title">The Daily Planet</h1>
+            <span class="border-2 border-accent text-accent font-bold text-[10px] md:text-xs px-2 md:px-3 py-1 rounded tracking-widest md:ml-2 uppercase">LEVEL: B1-B2</span>
+        </div>
+        <div class="flex items-center gap-3 md:gap-4">
+            <!-- Praise System -->
+            <div class="flex items-center gap-2 bg-[var(--text-main)]/5 border border-[var(--border-color)] rounded px-2 py-1 shadow-inner mr-1 md:mr-2">
+                <span class="hidden lg:inline text-[10px] opacity-70 font-bold mr-1 uppercase tracking-widest">Praise:</span>
+                <button onclick="triggerPraise('UP, UP AND AWAY! 🚀')" class="text-lg hover:scale-125 transition-transform drop-shadow-md" title="Up, up and away!">🚀</button>
+                <button onclick="triggerPraise('BULLETPROOF! 🛡️')" class="text-lg hover:scale-125 transition-transform drop-shadow-md" title="Bulletproof!">🛡️</button>
+                <button onclick="triggerPraise('SYMBOL OF HOPE! ⭐')" class="text-lg hover:scale-125 transition-transform drop-shadow-md" title="Symbol of Hope!">⭐</button>
+            </div>
+
+            <button onclick="toggleFullscreen()" class="font-display text-[10px] md:text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text-main)] transition-colors hidden sm:block tracking-widest uppercase">
+                [ FULLSCREEN ]
+            </button>
+            <button onclick="toggleNotepad()" class="font-display text-[10px] md:text-xs font-bold sm-btn px-4 py-1.5 uppercase tracking-widest shadow-md">
+                Notes
+            </button>
+        </div>
+    </header>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="pt-16 pb-20 w-full flex-1 relative flex flex-col z-10 overflow-hidden double-click-area">
+        <div class="w-full h-full relative" id="slides-container">
+            
+            <!-- ========================================== -->
+            <!-- ACT I: THE DAILY PLANET (Pages 1-7)        -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 1: COVER -->
+            <section class="slide active">
+                <div class="page-content">
+                    <div class="w-full max-w-[200px] md:max-w-[280px] sm-panel p-2 mb-6 shadow-2xl relative border-[var(--border-color)] mx-auto flex justify-center bg-white transform -rotate-2 hover:rotate-0 transition-transform">
+                        <img src="https://i.ytimg.com/vi/Ox8ZLF6cGM0/maxresdefault.jpg" alt="Superman Cover" class="w-full h-auto object-cover opacity-90 rounded sepia-[0.3]">
+                    </div>
+                    <span class="text-[10px] md:text-xs font-bold tracking-[0.2em] uppercase text-muted mb-3 border-b-2 border-accent px-4 py-1 bg-[var(--panel-bg)] font-display">WOLFLIX Masterclass</span>
+                    <h1 class="text-6xl md:text-8xl font-display font-black mb-2 text-[var(--text-main)] uppercase tracking-tighter">SUPERMAN</h1>
+                    <h2 class="text-lg md:text-2xl font-bold text-accent mb-8 uppercase tracking-widest">Symbol of Hope</h2>
+                    
+                    <div class="sm-panel p-6 mb-8 max-w-2xl border-l-8 border-l-accent text-left mx-auto">
+                        <p class="text-xl md:text-3xl font-display italic opacity-90 text-[var(--text-main)] font-black">
+                            "There's a starman waiting in the sky."
+                        </p>
+                    </div>
+                    
+                    <button onclick="nextSlide()" class="sm-btn px-10 py-4 text-lg md:text-xl flex items-center gap-3 mx-auto">
+                        Open the Newspaper
+                    </button>
+                </div>
+            </section>
+
+            <!-- PAGE 2: WELCOME DIRECTIVE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Directive 01</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-8 font-black text-[var(--text-main)]">Teacher Briefing</h1>
+                    
+                    <div class="sm-panel p-8 md:p-12 max-w-4xl w-full text-lg leading-relaxed text-[var(--text-main)] text-left mx-auto">
+                        <p class="mb-4 font-bold text-2xl border-b-2 border-[var(--border-color)] pb-3">This is a B1/B2 (Intermediate) Masterclass.</p>
+                        <p class="mb-6 opacity-90 font-serif">This class explores themes of hope, dual identities, and the moral dilemma of being a "savior" versus being perceived as an "invader".</p>
+                        <div class="bg-[var(--text-main)]/5 p-6 rounded border border-[var(--border-color)] mt-4">
+                            <h3 class="font-display uppercase text-base mb-3 accent-text tracking-widest font-black text-accent">Grammar Targets:</h3>
+                            <ul class="list-none pl-2 text-base space-y-4 opacity-90 font-bold">
+                                <li class="flex items-center gap-3"><span class="text-xl">🦸‍♂️</span> <strong>Relative Clauses:</strong> Connecting ideas smoothly (Who, Which, Where, Whose).</li>
+                                <li class="flex items-center gap-3"><span class="text-xl">🌎</span> <strong>Present Perfect:</strong> Discussing life experiences ("Have you ever...?").</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 3: WARM UP 1 (THE OUTSIDER) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Warm-Up Phase</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-[var(--text-main)]">The Outsider</h1>
+                    
+                    <div class="sm-panel p-10 md:p-14 max-w-4xl w-full text-center mx-auto shadow-xl">
+                        <span class="text-7xl mb-8 block drop-shadow-md">👽</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)] font-serif italic">
+                            "Superman is an alien trying to fit in on Earth. Have you ever moved to a new city, school, or job and felt like an 'outsider'?"
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl bg-white">
+                            <p class="font-bold text-accent font-display text-sm mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg font-medium text-gray-700">"When I moved to [ place ], I felt like I didn't belong because..."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 4: WARM UP 2 (DOUBLE LIFE) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Warm-Up Phase</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-[var(--text-main)]">Double Identity</h1>
+                    
+                    <div class="sm-panel p-10 md:p-14 max-w-4xl w-full text-center border-t-4 border-accent mx-auto">
+                        <span class="text-7xl mb-8 block drop-shadow-md">👓</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)] font-serif italic">
+                            "Clark Kent acts clumsy and shy, but Superman is confident. Do you act differently at work compared to how you act at home with your family?"
+                        </p>
+                        
+                        <div class="bg-[var(--text-main)]/5 p-4 border border-[var(--border-color)] rounded mt-6">
+                            <p class="font-bold text-gray-600 text-lg">Do we all have 'secret identities'?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 5: WARM UP 3 (SAVIOR OR INVADER) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Deep Discussion</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-[var(--text-main)]">Power & Fear</h1>
+                    
+                    <div class="sm-panel p-10 md:p-14 max-w-4xl w-full text-center border-t-4 border-blue-600 mx-auto">
+                        <span class="text-7xl mb-8 block drop-shadow-md">⚔️</span>
+                        <p class="text-2xl md:text-3xl font-bold mb-8 leading-relaxed text-[var(--text-main)] font-serif">
+                            "If a being with the power of a God suddenly appeared on Earth, do you think the military would welcome him as a Savior, or attack him as a Threat?"
+                        </p>
+                        <button class="sm-btn px-8 py-4 text-lg mt-4" onclick="triggerPraise('EXCELLENT DEBATE! 🛡️', '🛡️')">Discuss with Student</button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 6: THE DAILY PLANET LEXICON 1 -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Front Page News</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-8 font-black text-[var(--text-main)]">Daily Planet Lexicon I</h1>
+                    <p class="text-center text-xl mb-10 text-gray-600 font-bold max-w-2xl font-serif">Click the newspaper clippings to reveal the vocabulary for today's issue.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-4xl w-full mx-auto">
+                        <div class="sm-panel p-8 text-center interactive-card bg-white" onclick="this.classList.toggle('open')">
+                            <h3 class="font-display font-black text-3xl uppercase tracking-widest mb-2 text-[var(--text-main)]">Outsider</h3>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Noun</p>
+                            <div class="reveal-content text-left border-t-2 border-[var(--border-color)]">
+                                <p class="text-lg mb-3 font-bold opacity-90 mt-4 text-gray-800">A person who does not belong to a particular group.</p>
+                                <p class="text-base italic opacity-80 text-accent mb-4 font-serif">"He felt like an outsider on Earth."</p>
+                            </div>
+                        </div>
+                        <div class="sm-panel p-8 text-center interactive-card bg-white" onclick="this.classList.toggle('open')">
+                            <h3 class="font-display font-black text-3xl uppercase tracking-widest mb-2 text-[var(--text-main)]">Legacy</h3>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Noun</p>
+                            <div class="reveal-content text-left border-t-2 border-[var(--border-color)]">
+                                <p class="text-lg mb-3 font-bold opacity-90 mt-4 text-gray-800">Something handed down from the past or from an ancestor.</p>
+                                <p class="text-base italic opacity-80 text-accent mb-4 font-serif">"He must protect the legacy of Krypton."</p>
+                            </div>
+                        </div>
+                        <div class="sm-panel p-8 text-center interactive-card bg-white" onclick="this.classList.toggle('open')">
+                            <h3 class="font-display font-black text-3xl uppercase tracking-widest mb-2 text-blue-600">Savior</h3>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Noun</p>
+                            <div class="reveal-content text-left border-t-2 border-[var(--border-color)]">
+                                <p class="text-lg mb-3 font-bold opacity-90 mt-4 text-gray-800">A person who saves someone from danger or harm.</p>
+                                <p class="text-base italic opacity-80 text-blue-600 mb-4 font-serif">"The people looked up to him as a savior."</p>
+                            </div>
+                        </div>
+                        <div class="sm-panel p-8 text-center interactive-card bg-white" onclick="this.classList.toggle('open')">
+                            <h3 class="font-display font-black text-3xl uppercase tracking-widest mb-2 text-red-600">Threat</h3>
+                            <p class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-2">Noun</p>
+                            <div class="reveal-content text-left border-t-2 border-[var(--border-color)]">
+                                <p class="text-lg mb-3 font-bold opacity-90 mt-4 text-gray-800">A person or thing likely to cause damage or danger.</p>
+                                <p class="text-base italic opacity-80 text-red-600 mb-4 font-serif">"The military saw the alien as a massive threat."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 7: THE DAILY PLANET LEXICON 2 -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Front Page News</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-8 font-black text-[var(--text-main)]">Daily Planet Lexicon II</h1>
+                    <p class="text-center text-xl mb-10 text-gray-600 font-bold max-w-2xl font-serif">Action verbs and adjectives.</p>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl w-full mx-auto">
+                        <div class="sm-panel p-8 text-center interactive-card bg-white border-t-4 border-blue-500" onclick="this.classList.toggle('open')">
+                            <h3 class="font-display font-black text-3xl uppercase tracking-widest mb-2 text-[var(--text-main)]">To Soar</h3>
+                            <div class="reveal-content text-left border-t-2 border-[var(--border-color)]">
+                                <p class="text-lg mb-3 font-bold opacity-90 mt-4 text-gray-800">To fly high in the sky easily.</p>
+                                <p class="text-base italic opacity-80 text-blue-600 mb-2 font-serif">"Look at him soar through the clouds!"</p>
+                            </div>
+                        </div>
+                        <div class="sm-panel p-8 text-center interactive-card bg-white border-t-4 border-red-500" onclick="this.classList.toggle('open')">
+                            <h3 class="font-display font-black text-3xl uppercase tracking-widest mb-2 text-[var(--text-main)]">Misunderstood</h3>
+                            <div class="reveal-content text-left border-t-2 border-[var(--border-color)]">
+                                <p class="text-lg mb-3 font-bold opacity-90 mt-4 text-gray-800">Falsely or incorrectly understood.</p>
+                                <p class="text-base italic opacity-80 text-red-600 mb-2 font-serif">"He just wants to help, but he is misunderstood."</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT II: RELATIVE CLAUSES (Grammar 1)       -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 8: GRAMMAR 1 INTRO -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Grammar Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-8 font-black text-[var(--text-main)]">Relative Clauses</h1>
+                    
+                    <div class="sm-panel p-10 md:p-14 max-w-4xl mx-auto w-full text-center bg-white shadow-xl border-l-8 border-accent">
+                        <p class="text-2xl font-bold mb-8 text-gray-800 font-serif leading-relaxed">
+                            How do journalists write smooth, professional sentences without repeating themselves? They use Relative Pronouns to connect ideas.
+                        </p>
+                        
+                        <div class="bg-gray-100 p-6 rounded-lg text-left border-2 border-gray-300">
+                            <p class="text-lg font-bold text-gray-500 mb-2">Instead of:</p>
+                            <p class="text-xl text-gray-800 italic mb-4 font-serif">"Clark is a man. Clark works in Metropolis."</p>
+                            <p class="text-lg font-bold text-accent mb-2">We say:</p>
+                            <p class="text-2xl text-black font-black font-serif">"Clark is the man <span class="text-accent underline">who</span> works in Metropolis."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 9: GRAMMAR 1 (WHO / WHICH) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Grammar Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-[var(--text-main)]">Who vs. Which</h1>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto w-full text-left">
+                        <div class="sm-panel p-8 bg-white border-t-8 border-blue-500 shadow-lg">
+                            <h3 class="text-4xl font-black text-blue-600 mb-2 font-display uppercase tracking-widest">WHO</h3>
+                            <p class="text-sm uppercase tracking-widest text-gray-500 font-bold mb-6 border-b-2 border-gray-200 pb-2">For People</p>
+                            <p class="text-2xl font-bold text-gray-800 font-serif leading-relaxed">"Lois Lane is the reporter <span class="text-blue-600 bg-blue-100 px-2 rounded">who</span> wrote the article."</p>
+                        </div>
+                        <div class="sm-panel p-8 bg-white border-t-8 border-red-600 shadow-lg">
+                            <h3 class="text-4xl font-black text-red-600 mb-2 font-display uppercase tracking-widest">WHICH</h3>
+                            <p class="text-sm uppercase tracking-widest text-gray-500 font-bold mb-6 border-b-2 border-gray-200 pb-2">For Things / Animals</p>
+                            <p class="text-2xl font-bold text-gray-800 font-serif leading-relaxed">"Krypton is the planet <span class="text-red-600 bg-red-100 px-2 rounded">which</span> was destroyed."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 10: GRAMMAR 1 (WHERE / WHOSE) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Grammar Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-[var(--text-main)]">Where vs. Whose</h1>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-5xl mx-auto w-full text-left">
+                        <div class="sm-panel p-8 bg-white border-t-8 border-green-600 shadow-lg">
+                            <h3 class="text-4xl font-black text-green-600 mb-2 font-display uppercase tracking-widest">WHERE</h3>
+                            <p class="text-sm uppercase tracking-widest text-gray-500 font-bold mb-6 border-b-2 border-gray-200 pb-2">For Places</p>
+                            <p class="text-2xl font-bold text-gray-800 font-serif leading-relaxed">"Smallville is the town <span class="text-green-600 bg-green-100 px-2 rounded">where</span> he grew up."</p>
+                        </div>
+                        <div class="sm-panel p-8 bg-white border-t-8 border-yellow-500 shadow-lg">
+                            <h3 class="text-4xl font-black text-yellow-600 mb-2 font-display uppercase tracking-widest">WHOSE</h3>
+                            <p class="text-sm uppercase tracking-widest text-gray-500 font-bold mb-6 border-b-2 border-gray-200 pb-2">For Possession (belongs to)</p>
+                            <p class="text-2xl font-bold text-gray-800 font-serif leading-relaxed">"He is the alien <span class="text-yellow-600 bg-yellow-100 px-2 rounded">whose</span> powers are unlimited."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 11: MINIGAME (THE EDITOR's DESK) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-8 font-black text-[var(--text-main)]">The Editor's Desk</h1>
+                    <p class="text-center text-xl mb-10 text-gray-600 max-w-3xl mx-auto font-serif">The Editor-in-Chief needs help fixing tomorrow's headlines. Click the blank to insert the correct Relative Pronoun.</p>
+
+                    <div class="sm-panel p-10 bg-white w-full max-w-4xl mx-auto shadow-2xl border-4 border-gray-800 transform rotate-1">
+                        <div class="headline-box" onclick="this.querySelector('.blank-slot').classList.add('filled'); this.querySelector('.blank-slot').innerText='WHO'">
+                            THE HERO <span class="blank-slot">WHO</span> SAVED METROPOLIS DISAPPEARS
+                        </div>
+                        <div class="headline-box" onclick="this.querySelector('.blank-slot').classList.add('filled'); this.querySelector('.blank-slot').innerText='WHERE'">
+                            MILITARY SEARCHES THE FARM <span class="blank-slot">WHERE</span> HE WAS HIDING
+                        </div>
+                        <div class="headline-box border-none mb-0" onclick="this.querySelector('.blank-slot').classList.add('filled'); this.querySelector('.blank-slot').innerText='WHICH'">
+                            THE SPACESHIP <span class="blank-slot">WHICH</span> CRASHED IN THE ICE IS SECURED
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 12: SPEAKING CHALLENGE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-accent">Speaking Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-[var(--text-main)]">Describe the Hero</h1>
+                    
+                    <div class="sm-panel p-12 max-w-4xl mx-auto w-full text-center bg-white shadow-xl">
+                        <span class="text-6xl mb-6 block">🕵️‍♂️</span>
+                        <p class="text-2xl font-bold mb-8 text-gray-800 font-serif leading-relaxed">
+                            Think of a famous person, superhero, or a city. Describe them to the teacher using Relative Clauses (Who, Which, Where). <br><strong class="text-accent">Do not say the name!</strong>
+                        </p>
+                        
+                        <div class="speaking-starter mx-auto max-w-2xl bg-gray-100 border-gray-300">
+                            <p class="font-bold text-accent font-display text-sm mb-2 tracking-widest uppercase">🗣️ Example Prompt:</p>
+                            <p class="italic text-xl text-gray-700 font-serif">"He is a billionaire <span class="font-bold text-accent">who</span> wears a black suit, and he lives in a city <span class="font-bold text-accent">where</span> crime is very high." <br><span class="text-sm text-gray-400">(Answer: Batman)</span></p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- ACT III: LOOK UP IN THE SKY (Transition)   -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 13: THE BREAKING NEWS -->
+            <section class="slide text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center justify-center w-full">
+                        <span class="text-8xl mb-8 block drop-shadow-md">🚨</span>
+                        <h2 class="font-display font-bold tracking-widest mb-4 uppercase text-sm text-accent animate-pulse">Breaking News</h2>
+                        <h1 class="text-5xl md:text-7xl font-display uppercase mb-10 font-black text-gray-900">An Anomaly Detected</h1>
+                        <div class="sm-panel p-10 max-w-3xl border-t-4 border-t-accent text-2xl md:text-3xl leading-relaxed font-bold font-serif italic text-gray-800 shadow-2xl bg-white">
+                            "Something is happening in the sky above Metropolis. We need to go outside."
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 14: THE TAKEOFF (WOW MECHANIC) -->
+            <section class="slide">
+                <div class="page-content">
+                    <div class="w-full max-w-3xl mx-auto flex flex-col items-center justify-center text-center h-full">
+                        <h2 class="font-display font-bold tracking-widest mb-4 uppercase text-sm text-accent animate-pulse">Go Outside</h2>
+                        <h1 class="text-5xl md:text-7xl font-display uppercase mb-12 font-black text-gray-900 drop-shadow-md">Look Up</h1>
+                        
+                        <button onclick="triggerTakeoff()" class="sm-btn px-16 py-8 text-4xl w-full max-w-lg shadow-[8px_8px_0_#000] hover:shadow-[12px_12px_0_#000] bg-blue-600 text-white border-4 border-black font-display tracking-widest" id="takeoff-btn">
+                            IN THE SKY! 🦸‍♂️
+                        </button>
+                        <p class="text-sm font-bold text-gray-500 uppercase tracking-widest mt-12 font-base">Student: Click to view the anomaly.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- THEME SHIFTS TO HERO IN THE SKY HERE       -->
+            <!-- ========================================== -->
+
+            <!-- PAGE 15: SCREENING PREP (HERO MODE) -->
+            <section class="slide text-center">
+                <div class="page-content">
+                    <div class="max-w-4xl mx-auto flex flex-col items-center w-full">
+                        <span class="text-7xl md:text-8xl mb-6 block drop-shadow-[0_0_20px_rgba(255,255,255,0.8)]">📖</span>
+                        <h2 class="font-display font-bold tracking-widest mb-3 uppercase text-xs text-yellow-300">The Plot</h2>
+                        <h1 class="text-5xl md:text-7xl font-display uppercase mb-8 font-black text-white drop-shadow-lg">Synopsis</h1>
+                        
+                        <div class="sm-panel p-10 md:p-14 max-w-3xl border-l-8 border-l-red-600 text-xl leading-relaxed text-left w-full shadow-2xl text-gray-800">
+                            <p class="mb-6 font-display italic text-2xl font-black opacity-90 text-blue-900 leading-snug">
+                                "Clark Kent, a refugee from the destroyed planet Krypton, attempts to balance his dual life on Earth."
+                            </p>
+                            <p class="mb-8 font-serif font-bold text-gray-700">
+                                Guided by the kindness of his human parents, he wants to be a symbol of hope. However, when he reveals his god-like powers to stop a war, the world's governments and military view him not as a savior, but as a terrifying <span class="text-red-600 uppercase tracking-widest border-2 border-red-600 px-2 rounded-md font-display">alien threat</span>.
+                            </p>
+                            
+                            <div class="bg-gray-100 p-6 border border-gray-300 rounded-lg shadow-inner">
+                                <p class="font-bold text-sm text-gray-500 uppercase tracking-widest mb-3 font-display">> Video Focus:</p>
+                                <ul class="list-disc pl-6 space-y-2 text-lg font-bold text-gray-600">
+                                    <li>Watch the official trailer.</li>
+                                    <li>Look at the colors. Are they dark or bright?</li>
+                                    <li>Pay attention to how the Military reacts to him versus the normal people.</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 16: THE SCREENING ROOM -->
+            <section class="slide h-full">
+                <div class="page-content h-full w-full max-w-6xl mx-auto">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-sm text-yellow-300 text-center drop-shadow-md">Global Feed</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-8 text-center font-black text-white drop-shadow-xl">Official Trailer</h1>
+                    
+                    <div class="w-full aspect-video rounded-2xl overflow-hidden border-4 border-yellow-400 bg-black shadow-[0_20px_50px_rgba(0,0,0,0.5)] relative shrink-0">
+                        <!-- YouTube Embed Superman Trailer -->
+                        <iframe class="absolute inset-0 w-full h-full" src="https://www.youtube.com/embed/Ox8ZLF6cGM0?start=26&rel=0" frameborder="0" allowfullscreen></iframe>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 17: COMPREHENSION CHECK 1 (SAVIOR VS THREAT) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300 text-center">Data Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 text-center font-black text-white drop-shadow-lg">Savior or Threat?</h1>
+                    
+                    <div class="space-y-6 max-w-4xl mx-auto w-full">
+                        <div class="sm-panel p-8 interactive-card text-left border-l-4 border-blue-500" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-2xl md:text-3xl text-gray-900 font-display italic">Q: How does the military react to him in the war scene?</p>
+                            <div class="reveal-content text-red-600 font-bold text-xl md:text-2xl mt-4 border-t border-gray-300 pt-4">
+                                [ RESPONSE: They point guns and tanks at him. They treat him as an invading threat. ]
+                            </div>
+                        </div>
+                        <div class="sm-panel p-8 interactive-card text-left border-l-4 border-red-500" onclick="this.classList.toggle('open')">
+                            <p class="font-bold text-2xl md:text-3xl text-gray-900 font-display italic">Q: How do the people in the building react when they see him floating in the sky?</p>
+                            <div class="reveal-content text-blue-600 font-bold text-xl md:text-2xl mt-4 border-t border-gray-300 pt-4">
+                                [ RESPONSE: They smile and point. They see him as a symbol of hope. ]
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 18: COMPREHENSION CHECK 2 (THE FATHERS) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300 text-center">Audio Analysis</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-8 text-center font-black text-white drop-shadow-lg">The Two Fathers</h1>
+                    
+                    <div class="sm-panel p-10 max-w-4xl mx-auto w-full text-center border-t-4 border-yellow-400 shadow-2xl">
+                        <p class="text-2xl font-bold mb-8 text-gray-800 font-serif leading-relaxed">"In the trailer, we hear two different voices giving him advice. His human father (Jonathan Kent) and his alien father (Jor-El)."</p>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+                            <div class="bg-gray-100 p-6 rounded-lg border border-gray-300 shadow-inner">
+                                <p class="text-lg font-bold text-gray-500 uppercase tracking-widest mb-2">Earth Father</p>
+                                <p class="text-xl font-bold text-blue-700 italic">"Be a good man." (Kindness)</p>
+                            </div>
+                            <div class="bg-gray-100 p-6 rounded-lg border border-gray-300 shadow-inner">
+                                <p class="text-lg font-bold text-gray-500 uppercase tracking-widest mb-2">Krypton Father</p>
+                                <p class="text-xl font-bold text-red-700 italic">"They will look up to you." (Greatness)</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT IV: EXPERIENCES (Grammar 2)            -->
+            <!-- ============================================== -->
+
+            <!-- PAGE 19: GRAMMAR 2 - PRESENT PERFECT -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300">Grammar Module</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-white drop-shadow-lg">Life Experiences</h1>
+                    
+                    <div class="sm-panel p-10 md:p-14 max-w-4xl mx-auto w-full text-left bg-white">
+                        <p class="text-xl font-bold mb-8 text-gray-800 font-serif">To connect the hero's journey to our own lives, we use the <strong class="text-blue-600">Present Perfect</strong> to talk about experiences (without saying exactly WHEN they happened).</p>
+                        
+                        <div class="space-y-6">
+                            <div class="border-l-4 border-red-500 pl-6 bg-red-50 p-6 rounded-r-xl">
+                                <p class="text-sm uppercase tracking-widest text-red-600 font-bold mb-2 font-display">Affirmative</p>
+                                <p class="text-2xl text-gray-900 font-bold">"He <span class="text-red-600">has saved</span> the world."</p>
+                            </div>
+                            <div class="border-l-4 border-blue-500 pl-6 bg-blue-50 p-6 rounded-r-xl">
+                                <p class="text-sm uppercase tracking-widest text-blue-600 font-bold mb-2 font-display">Questions (Have you ever...?)</p>
+                                <p class="text-2xl text-gray-900 font-bold">"<span class="text-blue-600">Have you ever</span> felt lost?"</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 20: MINIGAME (INTERVIEW THE ALIEN) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300">Interactive Challenge</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-white drop-shadow-lg">Interviewing the Alien</h1>
+                    <p class="text-center text-lg mb-10 text-white max-w-2xl mx-auto font-bold bg-black/40 p-2 rounded">Form questions using "Have you ever..." to interview Superman. Click to reveal.</p>
+
+                    <div class="space-y-6 max-w-4xl mx-auto w-full text-xl font-bold font-serif">
+                        <div class="sm-panel p-6 interactive-card flex flex-col md:flex-row items-center justify-between text-left" onclick="this.querySelector('.ans').classList.toggle('hidden')">
+                            <p class="w-full text-gray-800">1. (you / fail / a mission) ?</p>
+                            <div class="ans hidden text-red-600 font-display uppercase tracking-widest w-full md:w-auto mt-4 md:mt-0 md:text-right text-2xl">> Have you ever failed a mission?</div>
+                        </div>
+                        <div class="sm-panel p-6 interactive-card flex flex-col md:flex-row items-center justify-between text-left" onclick="this.querySelector('.ans').classList.toggle('hidden')">
+                            <p class="w-full text-gray-800">2. (you / miss / your home planet) ?</p>
+                            <div class="ans hidden text-blue-600 font-display uppercase tracking-widest w-full md:w-auto mt-4 md:mt-0 md:text-right text-2xl">> Have you ever missed your home planet?</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ============================================== -->
+            <!-- ACT V: TRUTH & JUSTICE (Roleplay & Debate) -->
+            <!-- ============================================== -->
+
+            <!-- PAGE 21: THE MORAL DEBATE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300">Philosophy Dept.</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-8 font-black text-white drop-shadow-lg">The Moral Debate</h1>
+                    
+                    <div class="sm-panel p-12 max-w-4xl mx-auto w-full text-center border-t-8 border-yellow-400">
+                        <span class="text-7xl mb-8 block drop-shadow-md opacity-90">⚖️</span>
+                        <p class="text-2xl font-bold leading-relaxed mb-8 text-gray-800 font-serif">
+                            "If a being with the power of a God actually existed on Earth today, do you think humanity would accept him as a hero, or treat him as a massive threat?"
+                        </p>
+                        
+                        <div class="bg-gray-100 p-6 rounded-lg text-left border border-gray-300">
+                            <p class="font-bold text-accent font-display text-sm mb-2 tracking-widest uppercase">🗣️ Discussion Prompt:</p>
+                            <p class="italic text-lg text-gray-700 font-medium">Why do governments fear what they cannot control, even if it tries to help?</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 22: CASTING CALL (ROLEPLAY) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300">Action</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-white drop-shadow-lg">Acting Directions</h1>
+                    
+                    <div class="sm-panel p-16 max-w-4xl w-full text-center mx-auto bg-white border-4 border-blue-600 shadow-2xl">
+                        <span class="text-7xl mb-8 block drop-shadow-md">🎬</span>
+                        <p class="text-3xl font-black font-display leading-relaxed mb-8 text-gray-900 uppercase tracking-widest">
+                            "Get ready for the confrontation."
+                        </p>
+                        <p class="text-xl font-bold text-gray-600 font-serif">The student plays Superman (optimistic, calm, trying to help). The teacher plays a Military General (cynical, angry, seeing an invasion).</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 23: ROLEPLAY (THE RIVALRY) -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300">Interactive Speaking</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-white drop-shadow-lg">The Rivalry</h1>
+                    
+                    <div class="flex flex-col md:flex-row gap-8 w-full max-w-6xl mx-auto min-h-[45vh]">
+                        <!-- Teacher (General) -->
+                        <div class="flex-1 sm-panel p-10 flex flex-col justify-center text-center border-t-8 border-gray-800 bg-gray-100">
+                            <h3 class="text-3xl font-black mb-3 uppercase text-gray-800 font-display tracking-widest">Teacher</h3>
+                            <p class="text-xs opacity-60 tracking-widest mb-8 font-bold uppercase font-base text-gray-500">Plays: Military General</p>
+                            <p class="text-2xl italic mb-6 font-bold text-gray-900 font-serif">"You invaded our sovereign airspace! You are a threat to global security!"</p>
+                            <p class="text-2xl italic font-bold text-gray-900 font-serif">"We don't need a savior from the sky dictating our wars."</p>
+                        </div>
+                        
+                        <!-- Student (Superman) -->
+                        <div class="flex-1 sm-panel p-10 flex flex-col justify-center text-center border-t-8 border-red-600 bg-blue-50 shadow-[0_0_30px_rgba(220,38,38,0.2)]">
+                            <h3 class="text-3xl font-black mb-3 uppercase text-red-600 font-display tracking-widest">Student</h3>
+                            <p class="text-xs opacity-60 tracking-widest mb-8 font-bold uppercase font-base text-gray-500">Plays: Superman</p>
+                            <p class="text-2xl italic mb-6 font-bold text-blue-900 font-serif">"I have never hurt anyone! I am a man <span class="underline">who</span> just wants to help."</p>
+                            <p class="text-2xl italic font-bold text-blue-900 font-serif">"I have seen people dying. I am not an invader."</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 24: HOMEWORK DIRECTIVE -->
+            <section class="slide">
+                <div class="page-content">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300">Post-Class Assignment</h2>
+                    <h1 class="text-4xl md:text-6xl font-display uppercase mb-10 font-black text-white drop-shadow-lg">The Daily Planet Article</h1>
+                    
+                    <div class="sm-panel p-12 max-w-4xl mx-auto w-full relative bg-[#f5f5dc] border-2 border-gray-400 shadow-2xl">
+                        <div class="absolute -top-4 -right-4 bg-red-700 text-white font-black uppercase tracking-widest px-6 py-2 text-sm font-display shadow-lg transform rotate-6">ASSIGNMENT</div>
+                        <h3 class="text-3xl font-black mb-8 uppercase border-b-2 border-gray-400 pb-4 tracking-widest font-display text-gray-900">Instructions:</h3>
+                        <p class="text-xl leading-loose font-bold mb-6 text-gray-800 font-serif">
+                            "Write a 150-word newspaper article about a real-life hero in your community or family."
+                        </p>
+                        <ul class="list-disc pl-8 text-lg font-bold space-y-4 mb-8 text-gray-700 font-base">
+                            <li>Use <strong class="text-red-700">Relative Clauses</strong> (Who/Which/Where) to describe them.</li>
+                            <li>Use the <strong class="text-blue-700">Present Perfect</strong> to describe what they *have done* for others.</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- PAGE 25: THE FORTRESS OF SOLITUDE -->
+            <section class="slide">
+                <div class="page-content items-center text-center">
+                    <h2 class="font-display font-bold tracking-widest mb-2 uppercase text-xs text-yellow-300">Performance Review</h2>
+                    <h1 class="text-5xl md:text-7xl font-display uppercase mb-8 font-black text-white drop-shadow-lg">The Fortress</h1>
+                    
+                    <div class="space-y-4 max-w-2xl w-full text-lg font-bold text-left mb-12 text-gray-800 font-base">
+                        <label class="flex items-center gap-6 p-6 sm-panel rounded-xl cursor-pointer border border-gray-300 hover:bg-blue-50 transition-colors">
+                            <input type="checkbox" class="w-6 h-6 accent-blue-600">
+                            <span class="mt-1">Relative Clauses connected smoothly.</span>
+                        </label>
+                        <label class="flex items-center gap-6 p-6 sm-panel rounded-xl cursor-pointer border border-gray-300 hover:bg-blue-50 transition-colors">
+                            <input type="checkbox" class="w-6 h-6 accent-blue-600">
+                            <span class="mt-1">Present Perfect applied to experiences.</span>
+                        </label>
+                        <label class="flex items-center gap-6 p-6 sm-panel rounded-xl cursor-pointer border border-gray-300 hover:bg-blue-50 transition-colors">
+                            <input type="checkbox" class="w-6 h-6 accent-blue-600">
+                            <span class="mt-1">Savior vs. Threat dilemma debated.</span>
+                        </label>
+                    </div>
+
+                    <div class="border-t-2 border-white/30 pt-8 w-full flex flex-col items-center">
+                        <p class="mb-6 text-lg font-bold max-w-xl mx-auto font-display text-yellow-300 uppercase tracking-widest drop-shadow-md">Rate the "Hope" level of this trailer:</p>
+                        <div class="flex justify-center gap-3 md:gap-6 mb-8">
+                            <button onclick="rate(1)" class="shield-rating text-5xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-lg">🛡️</button>
+                            <button onclick="rate(2)" class="shield-rating text-5xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-lg">🛡️</button>
+                            <button onclick="rate(3)" class="shield-rating text-5xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-lg">🛡️</button>
+                            <button onclick="rate(4)" class="shield-rating text-5xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-lg">🛡️</button>
+                            <button onclick="rate(5)" class="shield-rating text-5xl md:text-7xl grayscale opacity-30 hover:scale-110 transition-transform filter drop-shadow-lg">🛡️</button>
+                        </div>
+                        <div id="rat-hub" class="hidden p-4 sm-panel bg-white rounded-xl font-bold text-lg text-center uppercase tracking-widest text-blue-700 w-max mx-auto font-display">> RATED <span id="star-c" class="text-red-600 mx-2 font-black text-3xl"></span> SHIELDS.</div>
+                        
+                        <button onclick="window.location.reload();" class="mt-12 sm-btn px-12 py-5 text-xl shadow-[0_10px_30px_rgba(220,38,38,0.6)]">
+                            Fly Away (Restart)
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </main>
+
+    <!-- BOTTOM BAR (Pagination) -->
+    <footer class="fixed bottom-0 left-0 w-full h-16 md:h-20 bg-black/80 backdrop-blur-xl border-t border-[var(--border-color)] z-40 flex items-center justify-between px-4 md:px-8 transition-colors duration-1000" style="cursor: default;">
+        <div class="hidden md:flex flex-1 items-center gap-2">
+            <span class="font-black text-2xl tracking-widest uppercase text-accent font-display drop-shadow-md">WOLFLIX</span>
+            <span class="text-xs uppercase tracking-widest border-l border-[var(--border-color)] pl-2 opacity-70 font-bold font-base text-white">Masterclass</span>
+        </div>
+
+        <div class="flex items-center justify-center flex-1 gap-4 md:gap-6">
+            <button onclick="prevSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border-2 border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-[var(--btn-text)] transition-colors bg-white/10 shadow-md text-white" title="Previous Phase">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <div class="w-32 md:w-40 bg-black/60 h-2 md:h-3 rounded-full overflow-hidden border border-[var(--border-color)] shadow-inner">
+                <div id="lcd-prog" class="h-full bg-[var(--accent)] w-0 transition-all duration-300 shadow-[0_0_10px_var(--accent)]"></div>
+            </div>
+            <button onclick="nextSlide()" class="w-10 h-10 md:w-12 md:h-12 flex items-center justify-center border-2 border-[var(--border-color)] rounded-full hover:bg-[var(--accent)] hover:text-[var(--btn-text)] transition-colors bg-white/10 shadow-md text-white" title="Next Phase">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5l7 7-7 7"/></svg>
+            </button>
+        </div>
+
+        <div class="flex-1 text-right font-bold tracking-widest uppercase text-sm md:text-lg font-display text-gray-300">
+            Page <span id="page-num" class="text-accent ml-1 font-black">01</span> <span class="opacity-50 text-xs font-sans">/ 25</span>
+        </div>
+    </footer>
+
+    <!-- SLIDE-OUT NOTEPAD -->
+    <aside id="notepad-panel" class="fixed top-0 right-0 w-full max-w-md h-full bg-[#f5f5dc] border-l-4 border-gray-800 z-50 translate-x-full flex flex-col shadow-[-10px_0px_50px_rgba(0,0,0,0.9)] transition-transform duration-500 text-gray-900">
+        <div class="p-6 border-b-2 border-gray-400 bg-gray-200 flex justify-between items-center shadow-md">
+            <h2 class="font-black uppercase tracking-widest text-lg flex items-center gap-2 text-red-800 font-display">
+                <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                Editor's Notes
+            </h2>
+            <button onclick="toggleNotepad()" class="text-gray-500 hover:text-red-800 font-black text-3xl px-2 transition-colors">✕</button>
+        </div>
+        <textarea class="flex-1 w-full bg-transparent p-8 font-news font-medium text-xl leading-relaxed outline-none resize-none placeholder:text-gray-500" placeholder="Type article drafts or student feedback here..."></textarea>
+    </aside>
+
+    <!-- JS LOGIC -->
+    <script>
+        // --- 1. Pagination Logic ---
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.slide');
+        const totalSlides = slides.length;
+
+        function updateUI() {
+            document.getElementById('page-num').innerText = (currentSlide + 1).toString().padStart(2, '0');
+            
+            const prog = document.getElementById('lcd-prog');
+            if(totalSlides > 1) prog.style.width = `${(currentSlide / (totalSlides - 1)) * 100}%`;
+            
+            // Ativa Hero Mode (Sky) a partir da página 15 (índice 14 - Screening Prep)
+            if (currentSlide >= 14 && !document.body.classList.contains('theme-sky')) {
+                document.body.classList.add('theme-sky');
+            } else if (currentSlide < 13 && document.body.classList.contains('theme-sky')) {
+                document.body.classList.remove('theme-sky');
+                const takeoffBtn = document.getElementById('takeoff-btn');
+                if(takeoffBtn) takeoffBtn.disabled = false;
+            }
+
+            // Pausa o iframe se sair da página do vídeo
+            const iframes = document.querySelectorAll('iframe');
+            iframes.forEach(iframe => {
+                const src = iframe.src;
+                iframe.src = src; 
+            });
+
+            const mainArea = document.querySelector('main');
+            if(mainArea) mainArea.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function goToSlide(i) {
+            if (i < 0 || i >= totalSlides) return;
+            slides.forEach(s => s.classList.remove('active'));
+            currentSlide = i;
+            slides[currentSlide].classList.add('active');
+            updateUI();
+        }
+
+        function nextSlide() { goToSlide(currentSlide + 1); }
+        function prevSlide() { goToSlide(currentSlide - 1); }
+
+        window.nextSlide = nextSlide;
+        window.prevSlide = prevSlide;
+        window.goToSlide = goToSlide;
+
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'ArrowRight') nextSlide();
+            if(e.key === 'ArrowLeft') prevSlide();
+        });
+
+        // --- 2. Fullscreen & Notepad ---
+        function toggleFullscreen() {
+            const doc = window.document;
+            const docEl = doc.documentElement;
+            const req = docEl.requestFullscreen || docEl.webkitRequestFullScreen || docEl.msRequestFullscreen;
+            const exit = doc.exitFullscreen || doc.webkitExitFullscreen || doc.msExitFullscreen;
+            try {
+                if (!doc.fullscreenElement) {
+                    const promise = req ? req.call(docEl) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                } else {
+                    const promise = exit ? exit.call(doc) : null;
+                    if (promise && promise.catch) promise.catch(err => console.warn(err));
+                }
+            } catch (err) { console.warn(err); }
+        }
+
+        function toggleNotepad() {
+            document.getElementById('notepad-panel').classList.toggle('translate-x-full');
+        }
+
+        // --- 3. Praise System ---
+        function triggerPraise(main, icon) {
+            const popup = document.getElementById('praise-popup');
+            const textContainer = document.getElementById('praise-text');
+            
+            textContainer.innerHTML = `${main} <span class="ml-2">${icon}</span>`;
+            popup.classList.remove('hidden');
+            
+            popup.classList.remove('praise-anim');
+            void popup.offsetWidth; // trigger reflow
+            popup.classList.add('praise-anim');
+            
+            setTimeout(() => {
+                popup.classList.remove('praise-anim');
+                popup.classList.add('hidden');
+            }, 2000);
+        }
+
+        // --- 4. THE TAKEOFF EVENT (Transition) ---
+        function triggerTakeoff() {
+            const btn = document.getElementById('takeoff-btn');
+            if (btn) btn.disabled = true;
+            
+            const overlay = document.getElementById('cloud-overlay');
+            overlay.classList.add('takeoff-anim');
+            
+            // Troca o tema visual enquanto a nuvem cobre a tela
+            setTimeout(() => {
+                document.body.classList.add('theme-sky');
+            }, 800);
+
+            // Avança slide automaticamente
+            setTimeout(() => {
+                nextSlide(); 
+                overlay.classList.remove('takeoff-anim');
+            }, 2000);
+        }
+
+        // --- 5. Rating (Shields) ---
+        function rate(n) {
+            const drops = document.querySelectorAll('.shield-rating');
+            drops.forEach((d, i) => {
+                d.classList.toggle('grayscale', i >= n);
+                d.classList.toggle('opacity-30', i >= n);
+                if(i < n) d.style.filter = "drop-shadow(0 10px 20px rgba(220,38,38,0.5))";
+                else d.style.filter = "none";
+            });
+            document.getElementById('rat-hub').classList.remove('hidden');
+            document.getElementById('star-c').innerText = n;
+        }
+
+        // Initialize
+        updateUI();
+    </script>
+</body>
+</html>
